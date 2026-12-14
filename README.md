@@ -126,7 +126,7 @@ an importer.
 
 ## Where it comes from
 
-I wrote the first version for [Ochrebound](https://github.com/xIBBAx/ochrebound), a painted 2.5D exploration game, to
+I wrote the first version for [Ochrebound](https://ochrebound.ibrahimsultan.com/), a painted 2.5D exploration game, to
 put giants filmed on green and magenta behind a stone aqueduct. This is that method on its own, rewritten, with none of
 the game in it. AI coding agents did much of the typing. The tests and the numbers above are how it was checked.
 
