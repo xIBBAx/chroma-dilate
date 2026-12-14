@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "chroma-dilate"
+abstract: >-
+  chroma-dilate cuts sprites from a flat green, magenta or blue screen without a coloured or dark
+  rim. It solves each edge pixel as a mix of the screen's colour and the paint beside it, removes
+  the screen's tint, and carries the edge colour outward under the clear pixels so that texture
+  filtering stays clean at smaller sizes. It also draws a check sheet that marks flicker between
+  frames. It is a Python package that runs on the CPU.
+authors:
+  - family-names: Sultan
+    given-names: Ibrahim
+    alias: xIBBAx
+    city: Mumbai
+    country: IN
+    website: "https://ibrahimsultan.com/"
+    # orcid: "https://orcid.org/XXXX-XXXX-XXXX-XXXX"
+repository-code: "https://github.com/xIBBAx/chroma-dilate"
+url: "https://ibrahimsultan.com/writing/chroma-dilate-sprite-padding"
+version: 0.1.0
+date-released: "2026-12-14"
+license: MIT
+keywords:
+  - chroma key
+  - alpha matting
+  - despill
+  - sprites
+  - texture filtering
+  - mipmaps
+  - 2D games
+  - Python
