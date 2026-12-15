@@ -1,0 +1,32 @@
+name: macOS 15 Python 3.14 diagnostic
+on:
+  push:
+    branches: [diagnostics/macos15-py314]
+    paths: [".github/workflows/macos-py314-diagnostic.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  exact-suite:
+    name: macOS 15 ARM64 / Python 3.14 exact-commit tests
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: 9cbefab14f73838d68b6f0654bb9ce1ff09f3a18
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.14"
+          architecture: arm64
+      - name: Verify tested commit and environment
+        run: |
+          test "$(git rev-parse HEAD)" = "9cbefab14f73838d68b6f0654bb9ce1ff09f3a18"
+          sw_vers
+          uname -m
+          python --version
+          python -c 'import platform, sys; assert platform.machine() == "arm64" and sys.version_info[:2] == (3, 14)'
+      - run: python -m pip install -e ".[dev]"
+      - run: pytest --cov=chroma_dilate --cov-fail-under=90
