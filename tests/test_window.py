@@ -75,6 +75,14 @@ def test_a_small_subject_is_cut_as_the_whole_frame_is(whole_frame: Cut, place: s
         np.testing.assert_array_equal(fast, slow)
 
 
+def test_the_last_column_is_rounded_as_the_whole_frame_rounds_it(whole_frame: Cut) -> None:
+    # OpenCV's blur works on several columns at once and rounds what is left over at a row's end differently.
+    frame = np.zeros((120, 1920, 3), np.uint8)
+    frame[..., 1] = 255
+    frame[4:116, 1814:1917] = np.random.default_rng(31).integers(60, 120, (112, 103, 3))
+    np.testing.assert_array_equal(next(cut_all([frame])), whole_frame([frame], Options())[0])
+
+
 def test_a_part_only_its_neighbours_show_is_still_painted(whole_frame: Cut) -> None:
     # `steady` can make a pixel visible that this frame alone has as bare screen, far from its own subject.
     here, away = _frame((10, 10)), _frame((80, 130), seed=1)

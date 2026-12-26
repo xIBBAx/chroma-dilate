@@ -212,7 +212,10 @@ def _window(mask: Mask, margin: int) -> tuple[slice, slice]:
     top, bottom = int(rows[0]), int(rows[-1]) + 1
     columns = np.flatnonzero(mask[top:bottom].any(axis=0))
     left, right = int(columns[0]), int(columns[-1]) + 1
-    return slice(max(0, top - margin), bottom + margin), slice(max(0, left - margin), right + margin)
+    # OpenCV takes a row several pixels at a time and rounds the few left over differently. Starting on a multiple of
+    # 8 leaves over the same ones as the whole frame does.
+    start = max(0, left - margin) // 8 * 8
+    return slice(max(0, top - margin), bottom + margin), slice(start, right + margin)
 
 
 def _shrink(mask: Mask) -> Mask:
