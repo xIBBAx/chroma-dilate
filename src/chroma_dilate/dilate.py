@@ -20,9 +20,10 @@ def spread(rgb: Floats, source: Mask, radius: float | None = None) -> tuple[Floa
     if not source.any():
         return rgb.copy(), np.full(source.shape, np.inf, dtype=np.float32)
     # OpenCV measures the distance to the nearest zero, and says which zero that was.
-    distance, label = cv2.distanceTransformWithLabels(
+    distance, labels = cv2.distanceTransformWithLabels(
         (~source).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_5, labelType=cv2.DIST_LABEL_PIXEL
     )
+    label = np.asarray(labels, dtype=np.int32)  # it already is; OpenCV's type hints do not say so
     colour_of = np.zeros((int(label.max()) + 1, 3), dtype=np.float32)
     colour_of[label[source]] = rgb[source]
     reached = ~source if radius is None else ~source & (distance <= radius)

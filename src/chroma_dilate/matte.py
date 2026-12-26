@@ -17,6 +17,8 @@ SOLID, CLEAR = 0.10, 0.90
 REACH = 6.0
 #: How far a pixel may lie from the line between screen and paint and still be a mix of the two.
 OFF_LINE = 0.10
+#: Bare screen kept around the part that is worked on, so the 5 x 5 blur in ``spread`` never reaches past it.
+MARGIN = 3
 
 
 @dataclass(frozen=True)
@@ -104,6 +106,16 @@ def matte(picture: Floats, screen: Screen) -> tuple[Floats, Mask]:
     off the hue alone makes red, orange and yellow edges too solid against green.
     """
     share = np.clip(screen.excess(picture) / screen.strength, 0, 1)
+    # Everything outside the subject is bare screen: alpha 0, and no paint. Only the part around it is worked out.
+    alpha, core = np.zeros(share.shape, dtype=np.float32), np.zeros(share.shape, dtype=np.bool_)
+    subject = share < CLEAR
+    if subject.any():
+        part = _window(subject, MARGIN)
+        alpha[part], core[part] = _matte(picture[part], share[part], screen)
+    return alpha, core
+
+
+def _matte(picture: Floats, share: Floats, screen: Screen) -> tuple[Floats, Mask]:
     solid = share <= SOLID
     core = _shrink(solid)
     alpha = np.where(solid, 1, 0).astype(np.float32)
@@ -136,6 +148,18 @@ def matte(picture: Floats, screen: Screen) -> tuple[Floats, Mask]:
 
 def paint(picture: Floats, alpha: Floats, pure: Mask, screen: Screen, options: Options) -> Bytes:
     """The subject's own colour under every pixel of its alpha, and ``bleed`` pixels past it."""
+    if options.bleed is None:
+        return _paint(picture, alpha, pure, screen, options)
+    # Nothing is painted further out than this, so the rest of the picture stays clear and black.
+    out = np.zeros((*alpha.shape, 4), dtype=np.uint8)
+    visible = alpha > 0
+    if visible.any():
+        part = _window(visible, options.bleed + MARGIN)
+        out[part] = _paint(picture[part], alpha[part], pure[part], screen, options)
+    return out
+
+
+def _paint(picture: Floats, alpha: Floats, pure: Mask, screen: Screen, options: Options) -> Bytes:
     visible = alpha > 0
     pure = pure & (alpha >= 0.98)
     clean = _despill(picture, alpha, screen, options)
@@ -180,6 +204,18 @@ def _limit(rgb: Floats, screen: Screen, strength: Floats) -> Floats:
     for c in screen.high:
         out[..., c] -= over
     return out
+
+
+def _window(mask: Mask, margin: int) -> tuple[slice, slice]:
+    """The rows and columns that hold all of ``mask``, and ``margin`` pixels more on each side."""
+    rows = np.flatnonzero(mask.any(axis=1))
+    top, bottom = int(rows[0]), int(rows[-1]) + 1
+    columns = np.flatnonzero(mask[top:bottom].any(axis=0))
+    left, right = int(columns[0]), int(columns[-1]) + 1
+    # OpenCV takes a row several pixels at a time and rounds the few left over differently. Starting on a multiple of
+    # 8 leaves over the same ones as the whole frame does.
+    start = max(0, left - margin) // 8 * 8
+    return slice(max(0, top - margin), bottom + margin), slice(start, right + margin)
 
 
 def _shrink(mask: Mask) -> Mask:
