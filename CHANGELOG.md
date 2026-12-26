@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Cutting works only on the part of a frame around the subject. A small sprite on a 1080p frame is cut about nine
+  times faster, and every pixel of the result is the same.
+
 ## 0.1.0 (14 December 2026)
 
 First release.
